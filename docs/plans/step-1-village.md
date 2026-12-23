@@ -1,0 +1,80 @@
+# Step 1: the village
+
+Status: **proposal, waiting for the user's approval** (2026-12-23). Roadmap: `../ROADMAP.md`. Spec: §2, §3, §11 (debug), §13.
+
+**Goal:** the game knows what a village is. Stand anywhere, type `/commonwealth`, and it tells you which village you are in, who lives there, and what land and beds it has. The same for
+a generated village and for one you built.
+
+**Not in this step:** hunger, stock, claiming land, reputation, generating anything. No villager behaves differently at the end of it.
+
+**Setup** *(call)*: same as Equilibrium (Minecraft 1.21.1, Fabric, Java 21, Mojang names, JUnit, Fabric GameTest). Package `com.commonwealth`. `core/` has no Minecraft class.
+
+## Rules for every milestone
+- Test first. Each milestone is one or more commits on branch `village`, with its docs. The user is asked before merging.
+- No chunk is ever loaded for a village. Scans stay under 1 ms per tick. Saved data has a version, and broken entries are skipped.
+- The spec's numbers used here: generated area = structure + 16 blocks; player-built = 48 blocks, up to 96; clock range 128 blocks; field up to 128 plots; pen up to 256 blocks of floor;
+  daily repair check.
+
+## Milestones
+
+### 1.1 The project stands
+- **Builds:** repo, `core/` and `mod/`, test setups, code map tool, docs index, licences file. An empty mod.
+- **Proved by:** build and tests pass; server and client start with the full pack and the empty mod.
+
+### 1.2 Early checks (throwaway code, answers in `DECISIONS.md`)
+The four ideas V1 depends on most. Each gets a small trial and a yes, a no, or another way:
+
+| Question | Matters for | If it fails |
+|---|---|---|
+| Can a piece be added to a village once its layout is decided, stand on Geoforge's ground, and show in distant terrain? | step 5 | place fields when the village's chunks first load; **the user decides**, since they asked for generation |
+| Can a villager be sent to buy something, with Friends&Foes, Lithium and ServerCore installed, and still go back to its normal day? | step 2 | our own walk task outside vanilla's day plan |
+| Can a trade be refused, repriced or marked empty for all pack professions through one place? | steps 2, 4, V2 | list the exceptions and handle them by data |
+| Can we tell which containers came with the village when its chunks first appear? | step 4 | use the village pieces' own block lists |
+
+- **Proved by:** an answer with evidence for each. A "no" that changes the spec goes to the user before 1.3.
+
+### 1.3 A village exists
+- **Builds:** the village object: centre, area, beds, residents, jobs. It starts when a villager claims a bed or job block outside any village; a bell becomes the centre; land between two
+  villages belongs to the nearest centre. Saved with the world. First version of `/commonwealth`.
+- **Parts:** `core/Area` (inside or not, growth, which of two villages), `village/Village`, `village/Villages` (one per world: find by position, create, save), a hook where vanilla hands
+  out and frees beds and job blocks.
+- **Proved by:** unit tests for the area rules (edge at 48, growth stops at 96, nearest centre wins). Game tests: two beds and two villagers make one village; a second group 200 blocks away
+  makes another; a villager that dies or moves leaves the list; everything is the same after saving and loading.
+
+### 1.4 Generated villages
+- **Builds:** generated villages are recognised from a data file of structures (the pack's 19 types), with their real outline as area, and their containers noted.
+- **Parts:** `data/commonwealth/village_structures/*.json`, `village/GeneratedVillages`, `village/VillageContainers`.
+- **Proved by:** in the full pack, one village of each type is recognised with a sensible area; a chest placed by a player is never on the container list; the pack test
+  finds no listed structure that doesn't exist.
+
+### 1.5 The land
+- **Builds:** the village knows its fields, pens and vineyards, generated or built by you, and whether a sign keeps them private. It finds them once when it starts, spread over ticks. After that it
+  follows block changes, with a repair check once a day.
+- **Parts:** `core/FieldShape` and `core/PenShape` (pure: which cells belong together, limits), `land/LandScan`, `land/LandChanges`, `land/Field`, `land/Pen`, `land/Vineyard`.
+- **Proved by:** unit tests on drawn maps (two fields joined by one plot; a pen with a hole in its fence is no pen; a pen with an open gate still is one; a pen over 256 blocks is
+  refused). Game tests: build, enlarge, split and remove a field; close and break a pen; put up and remove a sign. Scan cost measured on a large village.
+
+### 1.6 The clock, and closing the step
+- **Builds:** the village clock that counts only while its centre is loaded and a player is within 128 blocks, villages taking turns, the full `/commonwealth` report, and a debug way to speed the
+  clock up, which the 60-day tests of later steps need.
+- **Parts:** `core/VillageClock`, `village/VillageTicker`.
+- **Proved by:** the clock stops at 129 blocks and runs at 127; time away is not caught up; the cost of 3 awake villages is measured pinned to 2 cores.
+- **Then the closing round:** the step's "done" test from the roadmap in the full pack, numbers in `debug/village/profile.md`, docs, merge question, and the breakdown of step 2.
+
+```
+/commonwealth                      (what 1.6 prints, roughly)
+Village at 1204 71 -388 (generated: plains)       awake, day 12
+Residents 11 (2 children)    beds 14, 3 free
+Fields 3, 86 plots           1 kept private by a sign
+Pens 1, 4 animals            Vineyards 0
+Workers: farmer 2, butcher 1, cook 1, none 3
+```
+
+## What could go wrong here
+1. **Trading halls:** many villagers with job blocks and no beds, packed close: one village, not ten (1.3).
+2. **A player's house next to a village:** its bed is only counted once a villager could claim it, never the player's own (1.3).
+3. **Village half loaded:** land in unloaded chunks stays as last known, never counted as gone (1.5).
+4. **Large field edits** (TNT, a tilled plain): many changes in one tick cost one rescan, not hundreds (1.5).
+5. **A bell moved or broken:** the village keeps its people, land and identity (1.3).
+
+Each has a test in the milestone named after it.
