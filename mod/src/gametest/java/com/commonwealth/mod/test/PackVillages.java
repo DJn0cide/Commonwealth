@@ -97,6 +97,21 @@ final class PackVillages {
         if (watched == null) return 1;
         Village v = Villages.of(l).at(watched);
         CommonwealthCommand.report(l, watched).forEach(line -> Commonwealth.LOG.info("PACK   {}", line));
+        if (v != null) {        // the daily check of a whole village, as fast as the time per tick allows
+            var work = Villages.of(l).landWork();
+            for (int i = 0; i < 1000 && !work.idle(); i++) work.tick(l, i * 20L);
+            long[] all = work.cost();
+            Commonwealth.LOG.info("PACK land since the start: {} ms, at most {} ms a tick, {} ticks over 1 ms", all[1] / 10_000 / 100., all[0] / 10_000 / 100., all[2]);
+            int kept = v.land().pieces().size(), ticks = 0;
+            for (int round = 1; round <= 5; round++, ticks = 0) {
+                work.checkAgain(l, v);
+                for (; ticks < 1000 && !work.idle(); ticks++) work.tick(l, ticks * 20L);
+                long[] c = work.cost();
+                Commonwealth.LOG.info("PACK land: check {} of the whole village {} ms over {} ticks, at most {} ms a tick, {} over 1 ms", round, c[1] / 10_000 / 100., ticks, c[0] / 10_000 / 100., c[2]);
+            }
+            for (var p : v.land().pens()) Commonwealth.LOG.info("PACK pen {} of {} blocks at {}", p.id(), p.cells().size(), p.cells().iterator().next());
+            if (kept != v.land().pieces().size()) { Commonwealth.LOG.error("PACK BAD land: {} pieces, after checking again {}", kept, v.land().pieces().size()); v = null; }
+        }
         boolean ok = v != null && v.structure() != null && Villages.of(l).beds(l, v).total() > 0 && !v.residents().isEmpty();
         Commonwealth.LOG.info("PACK {} village", ok ? "living" : "BAD living");
         return ok ? 0 : 1;

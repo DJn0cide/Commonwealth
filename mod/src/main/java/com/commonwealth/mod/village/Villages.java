@@ -3,7 +3,9 @@ package com.commonwealth.mod.village;
 import com.commonwealth.core.Area;
 import com.commonwealth.core.Outline;
 import com.commonwealth.mod.Commonwealth;
+import com.commonwealth.mod.land.LandWork;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +39,7 @@ public final class Villages extends SavedData {
 
     private final List<Village> villages = new ArrayList<>();
     private final Map<UUID, Village> homes = new HashMap<>();
+    private final LandWork landWork = new LandWork(this);
     private int nextId = 1;
 
     public static Villages of(ServerLevel level) { return level.getDataStorage().computeIfAbsent(FACTORY, FILE); }
@@ -50,6 +53,11 @@ public final class Villages extends SavedData {
     }
 
     public List<Village> all() { return List.copyOf(villages); }
+
+    /** The same without copying, for loops that change nothing. */
+    public List<Village> list() { return Collections.unmodifiableList(villages); }
+
+    public LandWork landWork() { return landWork; }
 
     /** The village this place belongs to, or null. */
     public Village at(BlockPos p) { return Area.owner(villages, Village::area, p.getX(), p.getZ()); }
@@ -70,7 +78,7 @@ public final class Villages extends SavedData {
         homes.put(v.getUUID(), next);
         if (next.put(Resident.of(v, home, job))) setDirty();
         BlockPos bell = remembered(v, MemoryModuleType.MEETING_POINT);
-        if (bell != null && !bell.equals(next.bell()) && at(bell) == next && !stillThere((ServerLevel) v.level(), next.bell()) && next.centreOn(bell)) setDirty();
+        if (bell != null && !bell.equals(next.bell()) && at(bell) == next && !stillThere((ServerLevel) v.level(), next.bell()) && next.centreOn(bell)) { landWork.areaChanged(next); setDirty(); }
     }
 
     /** The village of a generated structure, new or known already. One that villagers had started on the same land becomes part of it. */
@@ -84,14 +92,17 @@ public final class Villages extends SavedData {
         for (Village v : all()) if (v.structure() == null && area.covers(v.area().x(), v.area().z())) forget(v);      // its villagers report here within a second
         Village v = Village.generated(nextId++, area, first.minY() + 1, structure, chunk);
         villages.add(v);
+        landWork.areaChanged(v);
         setDirty();
         return v;
     }
 
     void cameWith(Village v, List<BlockPos> containers) { for (BlockPos p : containers) if (v.addContainer(p)) setDirty(); }
 
-    /** Somebody placed a container here: whatever stood there before, this one isn't the village's. */
-    public void placed(BlockPos p) { for (Village v : villages) if (v.removeContainer(p)) setDirty(); }
+    void signsCameWith(Village v, List<BlockPos> signs) { for (BlockPos p : signs) if (v.land().addOwnSign(p)) setDirty(); }
+
+    /** Somebody placed a container or sign here: whatever stood there before, this one isn't the village's. */
+    public void placed(BlockPos p) { for (Village v : villages) if (v.removeContainer(p) | v.land().removeOwnSign(p)) setDirty(); }
 
     public void leave(UUID villager) {
         Village v = homes.remove(villager);
@@ -133,6 +144,7 @@ public final class Villages extends SavedData {
         }
         if (v != null) v.growTo(p);
         else villages.add(v = new Village(nextId++, Area.around(p.getX(), p.getZ()), p.getY()));
+        landWork.areaChanged(v);
         setDirty();
         return v;
     }

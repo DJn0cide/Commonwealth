@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:farmland",
+    { "id": "farmersdelight:rich_soil_farmland", "required": false },
+    { "id": "farm_and_charm:fertilized_farmland", "required": false }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:dirt",
+    "#minecraft:sand",
+    "minecraft:dirt_path",
+    "minecraft:packed_mud",
+    "minecraft:gravel",
+    "minecraft:clay",
+    "minecraft:snow_block",
+    "#commonwealth:farmland"
+  ]
+}

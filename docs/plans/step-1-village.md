@@ -1,6 +1,6 @@
 # Step 1: the village
 
-Status: **approved by the user 2026-12-23**. Done: 1.1 to 1.4. Now: 1.5. Roadmap: `../ROADMAP.md`. Spec: §2, §3, §11 (debug), §13.
+Status: **approved by the user 2026-12-23**. Done: 1.1 to 1.5. Next: 1.6. Roadmap: `../ROADMAP.md`. Spec: §2, §3, §11 (debug), §13.
 
 **Goal:** the game knows what a village is. Stand anywhere, type `/commonwealth`, and it tells you which village you are in, who lives there, and what land and beds it has. The same for
 a generated village and for one you built.
@@ -55,12 +55,15 @@ The four ideas V1 depends on most. Each gets a small trial and a yes, a no, or a
   seconds of game time a plains village had 12 residents and 27 beds and was centred on its bell. **Not confirmed:** the witch village. Its mod only allows flat ground in its own biomes, and
   400 spots around the nearest such biome gave none. Changed from the plan: a structure tag instead of our own data files.
 
-### 1.5 The land
+### 1.5 The land (done 2026-12-23)
 - **Builds:** the village knows its fields, pens and vineyards, generated or built by you, and whether a sign keeps them private. It finds them once when it starts, spread over ticks. After that it
   follows block changes, with a repair check once a day.
 - **Parts:** `core/FieldShape` and `core/PenShape` (pure: which cells belong together, limits), `land/LandScan`, `land/LandChanges`, `land/Field`, `land/Pen`, `land/Vineyard`.
 - **Proved by:** unit tests on drawn maps (two fields joined by one plot; a pen with a hole in its fence is no pen; a pen with an open gate still is one; a pen over 256 blocks is
   refused). Game tests: build, enlarge, split and remove a field; close and break a pen; put up and remove a sign. Scan cost measured on a large village.
+- **Result:** 34 unit tests and 16 game tests pass, now also a trading hall and a broken bell (promised for 1.3). In the pack, a plains village has 6 fields (182 plots) and 3 pens, the same after
+  checking again; a whole check costs 15 ms over 45 ticks, at most 0.46 ms in one, more just after a server start (`../files/land.md`). Added: a pen's floor is at least half earth, because
+  27 of the first 30 pens found were rooms. Parts became `land/Land`, `LandWork`, `LandBlocks`, `Piece`. **Not seen in the pack:** a vineyard; the one village looked at has none.
 
 ### 1.6 The clock, and closing the step
 - **Builds:** the village clock that counts only while its centre is loaded and a player is within 128 blocks, villages taking turns, the full `/commonwealth` report, and a debug way to speed the

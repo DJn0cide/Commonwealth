@@ -17,3 +17,6 @@ One line each: date, choice, reason. Not reopened without new facts. Decisions a
 | 2026-12-23 | A villager's bed and job are read from its own memory once a second, not caught where vanilla hands them out | vanilla does that in four places and other mods can add more; two lookups a second per villager |
 | 2026-12-23 | Village structures are listed in a structure tag, `#commonwealth:village`, not in files of our own | the game reads it, data packs can add to it, entries of missing mods are skipped |
 | 2026-12-23 | A generated village grows with claimed beds too, by up to 48 blocks | otherwise a bed just outside would start a second village at its edge |
+| 2026-12-23 | One block of water between plots does not split a field | nearly every farm has a channel through it |
+| 2026-12-23 | A sign keeps land private within 2 blocks; signs generated with the village don't count | it then works on the outside of a fence, and a village's own decoration doesn't lock its land |
+| 2026-12-23 | At least half of a pen's floor is earth | in a real pack village 27 of 30 closed spaces with a gate were rooms, balconies and attics |

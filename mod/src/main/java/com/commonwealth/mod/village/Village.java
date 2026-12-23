@@ -3,6 +3,7 @@ package com.commonwealth.mod.village;
 import com.commonwealth.core.Area;
 import com.commonwealth.core.Circle;
 import com.commonwealth.core.Outline;
+import com.commonwealth.mod.land.Land;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
@@ -30,6 +31,7 @@ public final class Village {
     private ResourceLocation structure;     // null: built by somebody
     private long startChunk;
     private final LongOpenHashSet containers = new LongOpenHashSet();
+    private Land land = new Land();
     private final Map<UUID, Resident> residents = new LinkedHashMap<>();
 
     Village(int id, Area area, int y) { this.id = id; this.area = area; this.y = y; }
@@ -45,6 +47,9 @@ public final class Village {
 
     /** What it was generated as, or null if somebody built it. */
     public ResourceLocation structure() { return structure; }
+
+    /** Its fields, pens and vineyards. */
+    public Land land() { return land; }
 
     boolean isFrom(ResourceLocation s, long chunk) { return s.equals(structure) && startChunk == chunk; }
 
@@ -104,6 +109,7 @@ public final class Village {
         ListTag list = new ListTag();
         for (Resident r : residents.values()) list.add(r.save());
         t.put("residents", list);
+        t.put("land", land.save());
         return t;
     }
 
@@ -115,6 +121,7 @@ public final class Village {
         v.structure = ResourceLocation.tryParse(t.getString("structure"));
         if (t.getString("structure").isEmpty()) v.structure = null;
         v.startChunk = t.getLong("start");
+        v.land = Land.load(t.getCompound("land"));
         for (long p : t.getLongArray("containers")) v.containers.add(p);
         v.bell = NbtUtils.readBlockPos(t, "bell").orElse(null);
         ListTag list = t.getList("residents", Tag.TAG_COMPOUND);

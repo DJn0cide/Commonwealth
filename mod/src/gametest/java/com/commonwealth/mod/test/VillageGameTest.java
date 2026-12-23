@@ -67,7 +67,7 @@ public final class VillageGameTest implements FabricGameTest {
             var beds = all.beds(h.getLevel(), v);
             h.assertTrue(beds.total() == 2 && beds.free() == 0, "beds: " + beds);
             var report = com.commonwealth.mod.command.CommonwealthCommand.report(h.getLevel(), v.centre());
-            h.assertTrue(report.size() == 3 && report.get(1).equals("Residents 2 (0 children)    beds 2, 0 free"), "report: " + report);
+            h.assertTrue(report.size() == 4 && report.get(1).equals("Residents 2 (0 children)    beds 2, 0 free"), "report: " + report);
         }).thenExecute(a::kill).thenWaitUntil(() -> {
             h.assertTrue(all.of(a.getUUID()) == null, "the dead still live here");
             h.assertTrue(all.all().getFirst().residents().size() == 1, "one should be left");
@@ -105,6 +105,23 @@ public final class VillageGameTest implements FabricGameTest {
         remember(h, a, MemoryModuleType.MEETING_POINT, bell); all.update(a);
         h.assertTrue(v.centre().equals(bell), "centre " + v.centre().toShortString());
         h.assertTrue(all.of(a.getUUID()) == v && all.of(b.getUUID()) == v && all.all().size() == 1, "the move lost somebody");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, batch = "village_hall")
+    public void aTradingHallIsOneVillageAndSurvivesItsBell(GameTestHelper h) {
+        Villages all = fresh(h);
+        BlockPos p = h.absolutePos(BlockPos.ZERO), bell = p.east(5);
+        Villager[] hall = new Villager[20];
+        for (int i = 0; i < hall.length; i++) all.update(hall[i] = with(h, null, p.east(i), bell));
+        Village v = all.at(p);
+        h.assertTrue(all.all().size() == 1 && v.residents().size() == 20 && v.centre().equals(bell), "villages " + all.all().size() + ", residents " + v.residents().size());
+        // the bell is broken: nobody remembers one any more
+        for (Villager w : hall) { remember(h, w, MemoryModuleType.MEETING_POINT, null); all.update(w); }
+        h.assertTrue(all.all().equals(java.util.List.of(v)) && v.residents().size() == 20 && v.centre().equals(bell), "it fell apart without its bell");
+        // a new one somewhere else takes over
+        for (Villager w : hall) { remember(h, w, MemoryModuleType.MEETING_POINT, p.south(6)); all.update(w); }
+        h.assertTrue(v.centre().equals(p.south(6)) && v.residents().size() == 20, "centre " + v.centre());
         h.succeed();
     }
 

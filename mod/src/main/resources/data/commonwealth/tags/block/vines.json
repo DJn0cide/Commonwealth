@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#vinery:lattice", "required": false },
+    { "id": "vinery:grapevine_stem", "required": false }
+  ]
+}

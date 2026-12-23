@@ -1,6 +1,7 @@
 package com.commonwealth.mod;
 
 import com.commonwealth.mod.command.CommonwealthCommand;
+import com.commonwealth.mod.land.LandWork;
 import com.commonwealth.mod.village.GeneratedVillages;
 import com.commonwealth.mod.village.Villages;
 import net.fabricmc.api.ModInitializer;
@@ -19,6 +20,7 @@ public final class Commonwealth implements ModInitializer {
     public void onInitialize() {
         Villages.register();
         GeneratedVillages.register();
+        LandWork.register();
         CommonwealthCommand.register();
         LOG.info("Commonwealth loaded");
     }

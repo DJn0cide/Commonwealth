@@ -16,6 +16,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -43,7 +44,7 @@ public final class GeneratedVillages {
         chunk.getAllStarts().forEach((structure, start) -> { if (start.isValid() && isVillage(level, structure)) recognise(level, structure, start); });
     }
 
-    /** A brand-new chunk: whatever containers stand in a village's buildings came with it. */
+    /** A brand-new chunk: whatever containers and signs stand in a village's buildings came with it. */
     public static void generated(ServerLevel level, LevelChunk chunk) {
         chunk.getAllReferences().forEach((structure, starts) -> {
             if (starts.isEmpty() || !isVillage(level, structure)) return;
@@ -51,13 +52,15 @@ public final class GeneratedVillages {
                 StructureStart start = start(level, chunk, structure, it.nextLong());
                 if (start == null) { MISSED.incrementAndGet(); continue; }
                 if (!start.isValid()) continue;
-                List<BlockPos> found = new ArrayList<>();
+                List<BlockPos> found = new ArrayList<>(), signs = new ArrayList<>();
                 for (BlockEntity be : chunk.getBlockEntities().values()) {
                     BlockPos p = be.getBlockPos();
-                    if (be instanceof Container && start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().isInside(p))) found.add(p);
+                    boolean sign = be instanceof SignBlockEntity;
+                    if ((sign || be instanceof Container) && start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().isInside(p))) (sign ? signs : found).add(p);
                 }
                 Village v = recognise(level, structure, start);
-                if (!found.isEmpty()) Villages.of(level).cameWith(v, found);
+                Villages.of(level).cameWith(v, found);
+                Villages.of(level).signsCameWith(v, signs);
             }
         });
     }
