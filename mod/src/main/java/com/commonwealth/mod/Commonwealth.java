@@ -1,6 +1,7 @@
 package com.commonwealth.mod;
 
 import com.commonwealth.mod.command.CommonwealthCommand;
+import com.commonwealth.mod.village.GeneratedVillages;
 import com.commonwealth.mod.village.Villages;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.ResourceLocation;
@@ -17,6 +18,7 @@ public final class Commonwealth implements ModInitializer {
     @Override
     public void onInitialize() {
         Villages.register();
+        GeneratedVillages.register();
         CommonwealthCommand.register();
         LOG.info("Commonwealth loaded");
     }

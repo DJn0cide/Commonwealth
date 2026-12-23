@@ -7,13 +7,17 @@ here; the rest get one line. `CODEMAP.md` is the generated outline with line num
 |---|---|
 | `core/` | rules and numbers, plain Java. `PlainJavaTest` fails if a game class is used there |
 | `mod/Commonwealth` | entry point, mod id, log |
-| `core/Area` | the land of a village: a circle, 48 to 96 blocks, any height |
+| `core/Area` | the land of a village, any height: `Circle` (built, 48 to 96 blocks) or `Outline` (generated, box + 16, grows up to 48) |
 | `mod/village/Villages`, `Village`, `Resident` | the villages of a dimension, saved in `data/commonwealth_villages.dat`: `village.md` |
+| `mod/village/GeneratedVillages` | finds generated villages and the containers that came with them: `village.md` |
+| `data/.../tags/worldgen/structure/village.json` | which structures are villages; entries of missing mods are skipped |
+| `mod/mixin/BlockItemMixin`, `ChunkMapInvoker` | a container somebody places is theirs; look at a chunk without loading it |
 | `mod/mixin/VillagerMixin` | once a second, each villager's bed and job go to `Villages.update` |
 | `mod/command/CommonwealthCommand` | `/commonwealth`, for operators |
 | `mod/build.gradle` | runs and pack; the guard that refuses to start a game while another is open; keeps the game tests out of `build` |
 | `gametest/StartGameTest` | the mod loads without the pack |
 | `gametest/PackServer`, `PackClient` | does the pack start with the mod: `docs/testing.md` |
+| `gametest/PackVillages` | part of `PackServer`: every listed village type, two real villages, one living village |
 | `tools/wait_for_minecraft.ps1` | waits until no Minecraft has been open for a minute |
 | `tools/codemap.py` | refreshes `CODEMAP.md` |
 

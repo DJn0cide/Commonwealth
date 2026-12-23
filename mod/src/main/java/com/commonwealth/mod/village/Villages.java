@@ -1,6 +1,7 @@
 package com.commonwealth.mod.village;
 
 import com.commonwealth.core.Area;
+import com.commonwealth.core.Outline;
 import com.commonwealth.mod.Commonwealth;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,12 +15,16 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /** All villages of one dimension, saved with the world. Beds and jobs are read from what each villager remembers, so it does not matter who gave them out. */
@@ -68,6 +73,26 @@ public final class Villages extends SavedData {
         if (bell != null && !bell.equals(next.bell()) && at(bell) == next && !stillThere((ServerLevel) v.level(), next.bell()) && next.centreOn(bell)) setDirty();
     }
 
+    /** The village of a generated structure, new or known already. One that villagers had started on the same land becomes part of it. */
+    public Village recognise(ResourceLocation structure, StructureStart start) {
+        long chunk = start.getChunkPos().toLong();
+        for (Village v : villages) if (v.isFrom(structure, chunk)) return v;
+        BoundingBox b = BoundingBox.encapsulatingBoxes(start.getPieces().stream().map(StructurePiece::getBoundingBox)::iterator).orElseThrow();
+        BoundingBox first = start.getPieces().getFirst().getBoundingBox();
+        BlockPos c = first.getCenter();
+        Area area = Outline.of(c.getX(), c.getZ(), b.minX(), b.minZ(), b.maxX(), b.maxZ());
+        for (Village v : all()) if (v.structure() == null && area.covers(v.area().x(), v.area().z())) forget(v);      // its villagers report here within a second
+        Village v = Village.generated(nextId++, area, first.minY() + 1, structure, chunk);
+        villages.add(v);
+        setDirty();
+        return v;
+    }
+
+    void cameWith(Village v, List<BlockPos> containers) { for (BlockPos p : containers) if (v.addContainer(p)) setDirty(); }
+
+    /** Somebody placed a container here: whatever stood there before, this one isn't the village's. */
+    public void placed(BlockPos p) { for (Village v : villages) if (v.removeContainer(p)) setDirty(); }
+
     public void leave(UUID villager) {
         Village v = homes.remove(villager);
         if (v == null) return;
@@ -84,7 +109,7 @@ public final class Villages extends SavedData {
     /** Counts the beds on its land. Reads the game's own list of beds, which can touch the disk: for reports, not for every tick. */
     public Beds beds(ServerLevel level, Village v) {
         int[] n = new int[2];
-        level.getPoiManager().getInSquare(t -> t.is(PoiTypes.HOME), v.centre(), v.area().radius(), PoiManager.Occupancy.ANY).filter(r -> at(r.getPos()) == v).forEach(r -> {
+        level.getPoiManager().getInSquare(t -> t.is(PoiTypes.HOME), v.centre(), v.area().span(), PoiManager.Occupancy.ANY).filter(r -> at(r.getPos()) == v).forEach(r -> {
             n[0]++;
             if (r.hasSpace()) n[1]++;
         });

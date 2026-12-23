@@ -1,6 +1,11 @@
 package com.commonwealth.mod.village;
 
 import com.commonwealth.core.Area;
+import com.commonwealth.core.Circle;
+import com.commonwealth.core.Outline;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.longs.LongSets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -14,6 +19,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 
 /** One village: where it is and who lives there. Only {@link Villages} changes it. */
 public final class Village {
@@ -21,11 +27,35 @@ public final class Village {
     private Area area;
     private int y;
     private BlockPos bell;
+    private ResourceLocation structure;     // null: built by somebody
+    private long startChunk;
+    private final LongOpenHashSet containers = new LongOpenHashSet();
     private final Map<UUID, Resident> residents = new LinkedHashMap<>();
 
     Village(int id, Area area, int y) { this.id = id; this.area = area; this.y = y; }
 
+    static Village generated(int id, Area area, int y, ResourceLocation structure, long startChunk) {
+        Village v = new Village(id, area, y);
+        v.structure = structure;
+        v.startChunk = startChunk;
+        return v;
+    }
+
     public int id() { return id; }
+
+    /** What it was generated as, or null if somebody built it. */
+    public ResourceLocation structure() { return structure; }
+
+    boolean isFrom(ResourceLocation s, long chunk) { return s.equals(structure) && startChunk == chunk; }
+
+    /** Containers that came with the village, as packed positions. */
+    public LongSet containers() { return LongSets.unmodifiable(containers); }
+
+    public boolean cameWithIt(BlockPos container) { return containers.contains(container.asLong()); }
+
+    boolean addContainer(BlockPos p) { return containers.add(p.asLong()); }
+
+    boolean removeContainer(BlockPos p) { return containers.remove(p.asLong()); }
 
     public Area area() { return area; }
 
@@ -61,7 +91,15 @@ public final class Village {
         t.putInt("x", area.x());
         t.putInt("y", y);
         t.putInt("z", area.z());
-        t.putInt("radius", area.radius());
+        switch (area) {
+            case Circle c -> t.putInt("radius", c.radius());
+            case Outline o -> t.putIntArray("outline", new int[]{o.minX(), o.minZ(), o.maxX(), o.maxZ(), o.grown()});
+        }
+        if (structure != null) {
+            t.putString("structure", structure.toString());
+            t.putLong("start", startChunk);
+            t.putLongArray("containers", containers.toLongArray());
+        }
         if (bell != null) t.put("bell", NbtUtils.writeBlockPos(bell));
         ListTag list = new ListTag();
         for (Resident r : residents.values()) list.add(r.save());
@@ -71,12 +109,23 @@ public final class Village {
 
     /** Empty if the entry makes no sense; residents that make none are left out. */
     static Optional<Village> load(CompoundTag t) {
-        int radius = t.getInt("radius");
-        if (t.getInt("id") <= 0 || radius < Area.START || radius > Area.MAX) return Optional.empty();
-        Village v = new Village(t.getInt("id"), new Area(t.getInt("x"), t.getInt("z"), radius), t.getInt("y"));
+        Area area = area(t);
+        if (t.getInt("id") <= 0 || area == null) return Optional.empty();
+        Village v = new Village(t.getInt("id"), area, t.getInt("y"));
+        v.structure = ResourceLocation.tryParse(t.getString("structure"));
+        if (t.getString("structure").isEmpty()) v.structure = null;
+        v.startChunk = t.getLong("start");
+        for (long p : t.getLongArray("containers")) v.containers.add(p);
         v.bell = NbtUtils.readBlockPos(t, "bell").orElse(null);
         ListTag list = t.getList("residents", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) Resident.load(list.getCompound(i)).ifPresent(v::put);
         return Optional.of(v);
+    }
+
+    private static Area area(CompoundTag t) {
+        int x = t.getInt("x"), z = t.getInt("z"), radius = t.getInt("radius");
+        int[] o = t.getIntArray("outline");
+        if (o.length == 5) return o[0] <= o[2] && o[1] <= o[3] && o[4] >= 0 && o[4] <= Outline.MAX_GROWTH ? new Outline(x, z, o[0], o[1], o[2], o[3], o[4]) : null;
+        return radius >= Circle.START && radius <= Circle.MAX ? new Circle(x, z, radius) : null;
     }
 }

@@ -1,6 +1,6 @@
 # Step 1: the village
 
-Status: **approved by the user 2026-12-23**. Done: 1.1 to 1.3. Now: 1.4. Roadmap: `../ROADMAP.md`. Spec: §2, §3, §11 (debug), §13.
+Status: **approved by the user 2026-12-23**. Done: 1.1 to 1.4. Now: 1.5. Roadmap: `../ROADMAP.md`. Spec: §2, §3, §11 (debug), §13.
 
 **Goal:** the game knows what a village is. Stand anywhere, type `/commonwealth`, and it tells you which village you are in, who lives there, and what land and beds it has. The same for
 a generated village and for one you built.
@@ -46,11 +46,14 @@ The four ideas V1 depends on most. Each gets a small trial and a yes, a no, or a
 - **Result:** 7 unit tests and 4 game tests pass, and fail when the code is broken on purpose. The pack server still starts. Changed from the plan: beds and jobs are read from each villager's
   memory once a second instead of hooking vanilla's hand-outs. Added: when a village grows and when a bell takes over (`../files/village.md`). `/commonwealth` was not tried by hand in the game.
 
-### 1.4 Generated villages
-- **Builds:** generated villages are recognised from a data file of structures (the pack's 19 types), with their real outline as area, and their containers noted.
+### 1.4 Generated villages (done 2026-12-23)
+- **Builds:** generated villages are recognised from a data file of structures (the pack's 23 types and Katters' three others), with their real outline as area, and their containers noted.
 - **Parts:** `data/commonwealth/village_structures/*.json`, `village/GeneratedVillages`, `village/VillageContainers`.
 - **Proved by:** in the full pack, one village of each type is recognised with a sensible area; a chest placed by a player is never on the container list; the pack test
   finds no listed structure that doesn't exist.
+- **Result:** 14 unit tests and 7 game tests pass. In the pack, 25 of 26 listed types are recognised with a sensible area; two real villages had 71 of 71 and 17 of 17 containers noted; after 20
+  seconds of game time a plains village had 12 residents and 27 beds and was centred on its bell. **Not confirmed:** the witch village. Its mod only allows flat ground in its own biomes, and
+  400 spots around the nearest such biome gave none. Changed from the plan: a structure tag instead of our own data files.
 
 ### 1.5 The land
 - **Builds:** the village knows its fields, pens and vineyards, generated or built by you, and whether a sign keeps them private. It finds them once when it starts, spread over ticks. After that it

@@ -100,7 +100,7 @@ public final class VillageGameTest implements FabricGameTest {
         Villager a = with(h, p, null, null), b = with(h, p.east(60), null, null);
         all.update(a); all.update(b);
         Village v = all.at(p);
-        h.assertTrue(all.all().size() == 1 && v.area().radius() == 76, "area " + v.area());
+        h.assertTrue(all.all().size() == 1 && v.area().span() == 76, "area " + v.area());
         BlockPos bell = p.east(30).above(3);
         remember(h, a, MemoryModuleType.MEETING_POINT, bell); all.update(a);
         h.assertTrue(v.centre().equals(bell), "centre " + v.centre().toShortString());

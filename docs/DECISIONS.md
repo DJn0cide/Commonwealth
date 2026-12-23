@@ -15,3 +15,5 @@ One line each: date, choice, reason. Not reopened without new facts. Decisions a
 | 2026-12-23 | A village's containers are noted when their chunk is generated (`ServerChunkEvents.CHUNK_GENERATE`) | trial 1.2: 71 of 71, 33 of 33 and 44 of 44 noted; a chest placed later is not. Loot tables alone miss some (41, 25, 33). Villages generated before the mod was installed have no such note |
 | 2026-12-23 | Which goods are food is a data list, not only Minecraft's food property | trial 1.2: the cheesemaker sells nothing with that property |
 | 2026-12-23 | A villager's bed and job are read from its own memory once a second, not caught where vanilla hands them out | vanilla does that in four places and other mods can add more; two lookups a second per villager |
+| 2026-12-23 | Village structures are listed in a structure tag, `#commonwealth:village`, not in files of our own | the game reads it, data packs can add to it, entries of missing mods are skipped |
+| 2026-12-23 | A generated village grows with claimed beds too, by up to 48 blocks | otherwise a bed just outside would start a second village at its edge |

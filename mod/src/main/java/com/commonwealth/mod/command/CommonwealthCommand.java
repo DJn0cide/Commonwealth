@@ -33,12 +33,13 @@ public final class CommonwealthCommand {
         if (v == null) return List.of("No village here (" + all.all().size() + " known in this dimension)");
         List<String> out = new ArrayList<>();
         BlockPos c = v.centre();
-        out.add("Village " + v.id() + " at " + c.getX() + " " + c.getY() + " " + c.getZ() + ", radius " + v.area().radius() + (v.bell() != null ? ", centred on its bell" : ", no bell"));
+        out.add("Village " + v.id() + " at " + c.getX() + " " + c.getY() + " " + c.getZ() + " (" + (v.structure() == null ? "built" : "generated: " + v.structure()) + "), reaches " + v.area().span() + (v.bell() != null ? ", centred on its bell" : ", no bell"));
         Villages.Beds beds = all.beds(level, v);
         out.add("Residents " + v.residents().size() + " (" + v.residents().stream().filter(Resident::child).count() + " children)    beds " + beds.total() + ", " + beds.free() + " free");
         TreeMap<String, Integer> jobs = new TreeMap<>();
         for (Resident r : v.residents()) if (!r.child()) jobs.merge(r.profession().replace("minecraft:", ""), 1, Integer::sum);
         out.add("Jobs: " + (jobs.isEmpty() ? "nobody" : jobs.toString().replaceAll("[{}]", "").replace('=', ' ')));
+        if (v.structure() != null) out.add("Containers that came with it " + v.containers().size());
         return out;
     }
 }

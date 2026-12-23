@@ -42,7 +42,7 @@ is broken down with what was learned, and the user approves that before any code
 
 ## Step 5: fields and pens with new villages (§7)
 - **Goal:** a newly generated village has the land it needs to feed itself.
-- **In:** counting a village's beds, farmland and pens at layout time; adding fields and pens at its edge in its own materials, designed with the user; all 19 village types of the pack.
+- **In:** counting a village's beds, farmland and pens at layout time; adding fields and pens at its edge in its own materials, designed with the user; all 23 village types of the pack's village group; decide whether Katters' ocean, sky and underground villages get land.
 - **Done when:** one village of each type is generated, its fields and pens stand on the ground and show in distant terrain, the same seed gives the same village, the extra
   generation cost is measured, and **none of them dies out in 60 untouched days**.
 
