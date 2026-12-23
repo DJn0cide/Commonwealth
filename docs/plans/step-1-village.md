@@ -1,6 +1,6 @@
 # Step 1: the village
 
-Status: **proposal, waiting for the user's approval** (2026-12-23). Roadmap: `../ROADMAP.md`. Spec: §2, §3, §11 (debug), §13.
+Status: **approved by the user 2026-12-23**. Done: 1.1. Now: 1.2. Roadmap: `../ROADMAP.md`. Spec: §2, §3, §11 (debug), §13.
 
 **Goal:** the game knows what a village is. Stand anywhere, type `/commonwealth`, and it tells you which village you are in, who lives there, and what land and beds it has. The same for
 a generated village and for one you built.
@@ -17,9 +17,11 @@ a generated village and for one you built.
 
 ## Milestones
 
-### 1.1 The project stands
+### 1.1 The project stands (done 2026-12-23)
 - **Builds:** repo, `core/` and `mod/`, test setups, code map tool, docs index, licences file. An empty mod.
 - **Proved by:** build and tests pass; server and client start with the full pack and the empty mod.
+- **Result:** game test passes; pack server ok with 212 mods in a new Geoforge world (about 70 s), pack client ok with 231 mods inside a world (under 3 minutes). Added on the way: every
+  task that opens a game refuses while another Minecraft is open.
 
 ### 1.2 Early checks (throwaway code, answers in `DECISIONS.md`)
 The four ideas V1 depends on most. Each gets a small trial and a yes, a no, or another way:

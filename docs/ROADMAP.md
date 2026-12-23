@@ -1,13 +1,13 @@
 # Commonwealth: the way to V1
 
-Scope: `superpowers/specs/2026-12-23-commonwealth-design.md` (the spec; § = its sections). Status: **waiting for the user's approval** (2026-12-23).
+Scope: `superpowers/specs/2026-12-23-commonwealth-design.md` (the spec; § = its sections). Status: **approved by the user 2026-12-23**.
 
 **How this works:** big steps here, nothing finer. Only the current step is broken into milestones (`plans/step-<n>-<name>.md`). When a step is finished, the next one
 is broken down with what was learned, and the user approves that before any code. Every step ends playable, measured, documented and merged.
 
 | Step | In one line | State |
 |---|---|---|
-| 1 The village | the game knows what a village is, yours included | **next**, `plans/step-1-village.md` |
+| 1 The village | the game knows what a village is, yours included | **current**, `plans/step-1-village.md` |
 | 2 Food | villagers eat, buy, farm, starve and have children | |
 | 3 Animals and makers | butchers, vineyards, cooks and the other food jobs | |
 | 4 Reputation | the village remembers what you do, if someone saw it | |
