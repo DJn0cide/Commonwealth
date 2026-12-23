@@ -1,6 +1,6 @@
 # Step 1: the village
 
-Status: **approved by the user 2026-12-23**. Done: 1.1, 1.2. Now: 1.3. Roadmap: `../ROADMAP.md`. Spec: §2, §3, §11 (debug), §13.
+Status: **approved by the user 2026-12-23**. Done: 1.1 to 1.3. Now: 1.4. Roadmap: `../ROADMAP.md`. Spec: §2, §3, §11 (debug), §13.
 
 **Goal:** the game knows what a village is. Stand anywhere, type `/commonwealth`, and it tells you which village you are in, who lives there, and what land and beds it has. The same for
 a generated village and for one you built.
@@ -36,13 +36,15 @@ The four ideas V1 depends on most. Each gets a small trial and a yes, a no, or a
 - **Proved by:** an answer with evidence for each. A "no" that changes the spec goes to the user before 1.3.
 - **Result:** four times yes, in the full pack; nothing in the spec changes. Evidence in `DECISIONS.md`, trial code on branch `early-checks` (never merged).
 
-### 1.3 A village exists
+### 1.3 A village exists (done 2026-12-23)
 - **Builds:** the village object: centre, area, beds, residents, jobs. It starts when a villager claims a bed or job block outside any village; a bell becomes the centre; land between two
   villages belongs to the nearest centre. Saved with the world. First version of `/commonwealth`.
 - **Parts:** `core/Area` (inside or not, growth, which of two villages), `village/Village`, `village/Villages` (one per world: find by position, create, save), a hook where vanilla hands
   out and frees beds and job blocks.
 - **Proved by:** unit tests for the area rules (edge at 48, growth stops at 96, nearest centre wins). Game tests: two beds and two villagers make one village; a second group 200 blocks away
   makes another; a villager that dies or moves leaves the list; everything is the same after saving and loading.
+- **Result:** 7 unit tests and 4 game tests pass, and fail when the code is broken on purpose. The pack server still starts. Changed from the plan: beds and jobs are read from each villager's
+  memory once a second instead of hooking vanilla's hand-outs. Added: when a village grows and when a bell takes over (`../files/village.md`). `/commonwealth` was not tried by hand in the game.
 
 ### 1.4 Generated villages
 - **Builds:** generated villages are recognised from a data file of structures (the pack's 19 types), with their real outline as area, and their containers noted.
@@ -60,6 +62,7 @@ The four ideas V1 depends on most. Each gets a small trial and a yes, a no, or a
 ### 1.6 The clock, and closing the step
 - **Builds:** the village clock that counts only while its centre is loaded and a player is within 128 blocks, villages taking turns, the full `/commonwealth` report, and a debug way to speed the
   clock up, which the 60-day tests of later steps need.
+- **Also decides:** when a village without residents, beds and job blocks is forgotten.
 - **Parts:** `core/VillageClock`, `village/VillageTicker`.
 - **Proved by:** the clock stops at 129 blocks and runs at 127; time away is not caught up; the cost of 3 awake villages is measured pinned to 2 cores.
 - **Then the closing round:** the step's "done" test from the roadmap in the full pack, numbers in `debug/village/profile.md`, docs, merge question, and the breakdown of step 2.
