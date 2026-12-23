@@ -1,0 +1,104 @@
+plugins { id 'fabric-loom' version "${loom_version}" }
+
+base { archivesName = 'commonwealth' }
+repositories { mavenCentral() }
+
+// The pack is only needed to run with it (-PwithGeoforge), never to build.
+def geoforge = file('../../ModCreation/mod')
+def geoforgeJar = new File(geoforge, 'build/libs/geoforge-0.1.0.jar')
+def withPack = project.hasProperty('withGeoforge')
+if (withPack && !geoforgeJar.exists()) throw new GradleException("Build Geoforge first: $geoforgeJar is missing")
+
+loom {
+    splitEnvironmentSourceSets()
+    mods { commonwealth { sourceSet sourceSets.main; sourceSet sourceSets.client } }
+    runs {
+        server { vmArgs '-Xmx12G', '-XX:+UseZGC', '-XX:+ZGenerational' }
+        client { vmArgs '-Xms4G', '-Xmx12G', '-XX:+UseZGC', '-XX:+ZGenerational' }
+        configureEach {
+            if (project.hasProperty('cpus')) vmArg "-XX:ActiveProcessorCount=${project.property('cpus')}"
+        }
+    }
+}
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'commonwealth-test'
+        enableClientGameTests = false
+        eula = true
+    }
+}
+
+loom.runs {
+    // Does the pack start with the mod? Both close themselves; grep the log for PACK.
+    packServer {
+        server()
+        name 'Pack server'
+        source sourceSets.gametest
+        runDir 'run'
+        programArgs '--nogui', '--world', 'pack'
+        vmArgs '-Xmx12G', '-XX:+UseZGC', '-XX:+ZGenerational', '-Dcommonwealth.packServer=true'
+    }
+    packClient {
+        client()
+        name 'Pack client'
+        source sourceSets.gametest
+        runDir 'run'
+        programArgs '--quickPlaySingleplayer', 'pack', '--width', '1280', '--height', '720'
+        vmArgs '-Xms4G', '-Xmx12G', '-XX:+UseZGC', '-XX:+ZGenerational', '-Dcommonwealth.packClient=true'
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    implementation project(':core')
+
+    if (withPack) {
+        modLocalRuntime files(geoforgeJar)
+        fileTree(new File(geoforge, 'libs/compat')).include('*.jar', 'nested/*.jar').each { modLocalRuntime files(it) }
+        fileTree(new File(geoforge, 'libs/perf')).include('*.jar', 'nested/*.jar').exclude { it.name.contains('natives-math') }.each { modLocalRuntime files(it) }
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+jar { from(project(':core').sourceSets.main.output) }
+
+afterEvaluate {
+    // Loom hangs the game tests on 'test' and so on 'build'. A build must not start a game: run :mod:runGameTest by name.
+    ['test', 'check', 'build'].each { t -> tasks.named(t) { setDependsOn(dependsOn.findAll { !it.toString().contains('runGameTest') && !(it instanceof TaskProvider && it.name == 'runGameTest') }) } }
+
+    tasks.named('runPackServer') {
+        doFirst {
+            if (!withPack) throw new GradleException('Run it with -PwithGeoforge')
+            delete 'run/pack'
+            file('run').mkdirs()
+            file('run/eula.txt').text = 'eula=true\n'
+            def props = file('run/server.properties')
+            if (!props.exists()) props.text = 'level-type=geoforge\\:planet\nlevel-seed=12345\nonline-mode=false\nmax-tick-time=-1\n'
+        }
+    }
+    tasks.named('runPackClient') {
+        doFirst {
+            if (!file('run/pack/level.dat').exists()) throw new GradleException('Run runPackServer first: it makes the world')
+            delete 'run/saves/pack'
+            copy { from 'run/pack'; into 'run/saves/pack'; exclude 'session.lock' }
+        }
+    }
+
+    // Last here, so it runs first (doFirst puts itself in front). The user's rule: never start a Minecraft while another one is open, whoever opened it. Wait with tools/wait_for_minecraft.ps1.
+    tasks.withType(net.fabricmc.loom.task.AbstractRunTask).configureEach {
+        doFirst {
+            def check = ['pwsh', '-NoProfile', '-File', rootProject.file('tools/wait_for_minecraft.ps1').path, '-Check'].execute()
+            def said = check.in.text.trim()
+            if (check.waitFor() != 0) throw new GradleException("Not starting ${name}. $said")
+        }
+    }
+}

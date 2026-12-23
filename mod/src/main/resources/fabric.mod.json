@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "commonwealth",
+  "version": "${version}",
+  "name": "Commonwealth",
+  "description": "Villages as small economies: hunger, food trade, land and reputation.",
+  "authors": ["Commonwealth"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": { "main": ["com.commonwealth.mod.Commonwealth"] },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
