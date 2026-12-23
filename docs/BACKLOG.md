@@ -7,3 +7,4 @@ New ideas, one line each, reviewed between steps.
 | 2026-12-23 | **V2 (user):** every trading villager needs a quest completed before it trades: show it a block, bring it X of an item, fetch something from a chest at a given place or structure |
 | 2026-12-23 | Money between villagers; villages trading with each other; settlers moving to villages with free beds |
 | 2026-12-23 | Farmer's Structures back in the pack, now that Farmer's Delight is there (needs a download, the user's yes) |
+| 2026-12-23 | Pack problem, not ours: a cartographer reaching level 2 froze the server about 74 s (map search), measured twice; Better Archeology's archeologist also asks for such a map. Cause not known. Our tests must not level these two up |

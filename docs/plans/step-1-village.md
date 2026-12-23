@@ -1,6 +1,6 @@
 # Step 1: the village
 
-Status: **approved by the user 2026-12-23**. Done: 1.1. Now: 1.2. Roadmap: `../ROADMAP.md`. Spec: §2, §3, §11 (debug), §13.
+Status: **approved by the user 2026-12-23**. Done: 1.1, 1.2. Now: 1.3. Roadmap: `../ROADMAP.md`. Spec: §2, §3, §11 (debug), §13.
 
 **Goal:** the game knows what a village is. Stand anywhere, type `/commonwealth`, and it tells you which village you are in, who lives there, and what land and beds it has. The same for
 a generated village and for one you built.
@@ -23,7 +23,7 @@ a generated village and for one you built.
 - **Result:** game test passes; pack server ok with 212 mods in a new Geoforge world (about 70 s), pack client ok with 231 mods inside a world (under 3 minutes). Added on the way: every
   task that opens a game refuses while another Minecraft is open.
 
-### 1.2 Early checks (throwaway code, answers in `DECISIONS.md`)
+### 1.2 Early checks (done 2026-12-23; throwaway code, answers in `DECISIONS.md`)
 The four ideas V1 depends on most. Each gets a small trial and a yes, a no, or another way:
 
 | Question | Matters for | If it fails |
@@ -34,6 +34,7 @@ The four ideas V1 depends on most. Each gets a small trial and a yes, a no, or a
 | Can we tell which containers came with the village when its chunks first appear? | step 4 | use the village pieces' own block lists |
 
 - **Proved by:** an answer with evidence for each. A "no" that changes the spec goes to the user before 1.3.
+- **Result:** four times yes, in the full pack; nothing in the spec changes. Evidence in `DECISIONS.md`, trial code on branch `early-checks` (never merged).
 
 ### 1.3 A village exists
 - **Builds:** the village object: centre, area, beds, residents, jobs. It starts when a villager claims a bed or job block outside any village; a bell becomes the centre; land between two
