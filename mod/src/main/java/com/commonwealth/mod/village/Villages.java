@@ -19,6 +19,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.PoiTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
@@ -40,6 +41,7 @@ public final class Villages extends SavedData {
     private final List<Village> villages = new ArrayList<>();
     private final Map<UUID, Village> homes = new HashMap<>();
     private final LandWork landWork = new LandWork(this);
+    private final VillageTicker ticker = new VillageTicker(this);
     private int nextId = 1;
 
     public static Villages of(ServerLevel level) { return level.getDataStorage().computeIfAbsent(FACTORY, FILE); }
@@ -58,6 +60,8 @@ public final class Villages extends SavedData {
     public List<Village> list() { return Collections.unmodifiableList(villages); }
 
     public LandWork landWork() { return landWork; }
+
+    public VillageTicker ticker() { return ticker; }
 
     /** The village this place belongs to, or null. */
     public Village at(BlockPos p) { return Area.owner(villages, Village::area, p.getX(), p.getZ()); }
@@ -125,6 +129,11 @@ public final class Villages extends SavedData {
             if (r.hasSpace()) n[1]++;
         });
         return new Beds(n[0], n[1]);
+    }
+
+    /** No bed and no job block on its land. Can touch the disk, like {@link #beds}. */
+    boolean nothingToClaim(ServerLevel level, Village v) {
+        return level.getPoiManager().getInSquare(t -> t.is(PoiTypes.HOME) || t.is(PoiTypeTags.ACQUIRABLE_JOB_SITE), v.centre(), v.area().span(), PoiManager.Occupancy.ANY).noneMatch(r -> at(r.getPos()) == v);
     }
 
     private static boolean stillThere(ServerLevel level, BlockPos bell) { return bell != null && level.getPoiManager().existsAtPosition(PoiTypes.MEETING, bell); }

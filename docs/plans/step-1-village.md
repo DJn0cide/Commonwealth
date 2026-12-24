@@ -1,6 +1,6 @@
 # Step 1: the village
 
-Status: **approved by the user 2026-12-23**. Done: 1.1 to 1.5. Next: 1.6. Roadmap: `../ROADMAP.md`. Spec: §2, §3, §11 (debug), §13.
+Status: **approved by the user 2026-12-23**. **Finished 2026-12-24**, not merged yet. Roadmap: `../ROADMAP.md`. Spec: §2, §3, §11 (debug), §13.
 
 **Goal:** the game knows what a village is. Stand anywhere, type `/commonwealth`, and it tells you which village you are in, who lives there, and what land and beds it has. The same for
 a generated village and for one you built.
@@ -65,13 +65,17 @@ The four ideas V1 depends on most. Each gets a small trial and a yes, a no, or a
   checking again; a whole check costs 15 ms over 45 ticks, at most 0.46 ms in one, more just after a server start (`../files/land.md`). Added: a pen's floor is at least half earth, because
   27 of the first 30 pens found were rooms. Parts became `land/Land`, `LandWork`, `LandBlocks`, `Piece`. **Not seen in the pack:** a vineyard; the one village looked at has none.
 
-### 1.6 The clock, and closing the step
+### 1.6 The clock, and closing the step (done 2026-12-24)
 - **Builds:** the village clock that counts only while its centre is loaded and a player is within 128 blocks, villages taking turns, the full `/commonwealth` report, and a debug way to speed the
   clock up, which the 60-day tests of later steps need.
 - **Also decides:** when a village without residents, beds and job blocks is forgotten.
 - **Parts:** `core/VillageClock`, `village/VillageTicker`.
 - **Proved by:** the clock stops at 129 blocks and runs at 127; time away is not caught up; the cost of 3 awake villages is measured pinned to 2 cores.
 - **Then the closing round:** the step's "done" test from the roadmap in the full pack, numbers in `debug/village/profile.md`, docs, merge question, and the breakdown of step 2.
+- **Result:** 38 unit tests and 19 game tests pass, and fail when the code is broken on purpose. **The step's "done" test passes in the full pack:** a village built by hand is counted exactly, a
+  generated one is reported, and all 4 villages are the same after a restart in the client. 4 awake villages cost 0.008 ms a tick on 2 cores, at most 0.23 ms; only the first land scans after a
+  server start go over 1 ms (`../../debug/village/profile.md`). Added: a village sleeps where creatures can't move; only villages somebody built are ever forgotten.
+- **Still open from step 1:** the witch village, a vineyard in the pack, the FX-9370 itself, and a person typing `/commonwealth`.
 
 ```
 /commonwealth                      (what 1.6 prints, roughly)

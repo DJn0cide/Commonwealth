@@ -7,8 +7,8 @@ is broken down with what was learned, and the user approves that before any code
 
 | Step | In one line | State |
 |---|---|---|
-| 1 The village | the game knows what a village is, yours included | **current**, `plans/step-1-village.md` |
-| 2 Food | villagers eat, buy, farm, starve and have children | |
+| 1 The village | the game knows what a village is, yours included | **done 2026-12-24**, `plans/step-1-village.md` |
+| 2 Food | villagers eat, buy, farm, starve and have children | milestones proposed, `plans/step-2-food.md` |
 | 3 Animals and makers | butchers, vineyards, cooks and the other food jobs | |
 | 4 Reputation | the village remembers what you do, if someone saw it | |
 | 5 Fields and pens | new villages are generated with enough land | |

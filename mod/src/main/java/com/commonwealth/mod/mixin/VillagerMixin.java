@@ -1,5 +1,6 @@
 package com.commonwealth.mod.mixin;
 
+import com.commonwealth.mod.Cost;
 import com.commonwealth.mod.village.Villages;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.npc.Villager;
@@ -20,6 +21,8 @@ public abstract class VillagerMixin {
         long now = self.level().getGameTime();
         if (now < commonwealth$next) return;
         commonwealth$next = now + 20;
+        long start = System.nanoTime();
         Villages.of((ServerLevel) self.level()).update(self);
+        Cost.add(start);
     }
 }

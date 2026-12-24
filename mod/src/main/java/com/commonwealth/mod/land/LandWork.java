@@ -4,6 +4,7 @@ import com.commonwealth.core.Area;
 import com.commonwealth.core.Cell;
 import com.commonwealth.core.FieldShape;
 import com.commonwealth.core.PenShape;
+import com.commonwealth.mod.Cost;
 import com.commonwealth.mod.village.Village;
 import com.commonwealth.mod.village.Villages;
 import it.unimi.dsi.fastutil.longs.LongIterator;
@@ -136,6 +137,7 @@ public final class LandWork {
         worstNs = Math.max(worstNs, took);
         totalNs += took;
         if (took > 1_000_000) slowTicks++;
+        Cost.add(start);
     }
 
     private void look(ServerLevel level, long at) {

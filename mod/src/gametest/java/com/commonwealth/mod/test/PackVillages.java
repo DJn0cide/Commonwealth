@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -63,8 +64,8 @@ final class PackVillages {
             if (!ok) wrong++;
             Commonwealth.LOG.info("PACK {} {}: {} pieces, {} x {} blocks, reaches {} from its centre", ok ? "type" : "BAD type", id, start.getPieces().size(), b.getXSpan(), b.getZSpan(), v.area().span());
         }
-        // two that the world made itself
-        for (int i = 0; i < 2; i++) {
+        // three that the world made itself, each kept awake by a player
+        for (int i = 0; i < 3; i++) {
             BlockPos at = l.findNearestMapStructure(StructureTags.VILLAGE, new BlockPos(i * 6000, 64, i * 3000), 60, false);
             if (at == null) { wrong++; Commonwealth.LOG.error("PACK no village near {}", i * 6000); continue; }
             ChunkPos cp = new ChunkPos(at);
@@ -84,9 +85,11 @@ final class PackVillages {
             boolean ok = v != null && v.structure() != null && containers == noted && containers > 0;
             if (!ok) wrong++;
             Commonwealth.LOG.info("PACK {} village: containers {}, noted {}", ok ? "real" : "BAD real", containers, noted);
-            if (v == null || watched != null) continue;
-            watched = v.centre();
-            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) l.setChunkForced((watched.getX() >> 4) + x, (watched.getZ() >> 4) + z, true);
+            if (v == null) continue;
+            BlockPos c = v.centre();
+            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) l.setChunkForced((c.getX() >> 4) + x, (c.getZ() >> 4) + z, true);
+            TestPlayers.join(l, c.above(40), GameType.CREATIVE).getAbilities().flying = true;
+            if (watched == null) watched = c;
         }
         Commonwealth.LOG.info("PACK villages: {} types, {} wrong, found no place to try {}, {} new chunks without their village's start", types, wrong, unchecked, GeneratedVillages.MISSED.get());
         return wrong;

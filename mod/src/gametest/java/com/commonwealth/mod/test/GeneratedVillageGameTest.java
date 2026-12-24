@@ -79,6 +79,10 @@ public final class GeneratedVillageGameTest implements FabricGameTest {
         Villages back = Villages.load(saved, l.registryAccess());
         h.assertTrue(back.save(new CompoundTag(), l.registryAccess()).equals(saved) && back.all().getFirst().area().equals(v.area()), "not the same after loading");
         h.assertTrue(back.recognise(BuiltinStructures.VILLAGE_PLAINS.location(), start) == back.all().getFirst(), "after loading it is taken for a new one");
+        // everybody left and there is no bed or job block: a built village would be forgotten
+        for (Villager w : List.of(early, edge)) all.leave(w.getUUID());
+        all.ticker().advance(l, v, 3);
+        h.assertTrue(v.residents().isEmpty() && v.clock().day() == 4 && all.all().contains(v), "a generated village was forgotten");
         h.succeed();
     }
 

@@ -106,6 +106,17 @@ Follows the floor from beside a gate: closed pen, no pen, or not fully loaded.
 - L86 `unknown(c, g)`
 <!-- /auto -->
 
+### `core/src/main/java/com/commonwealth/core/VillageClock.java`
+A village's own time: ticks, day, and whether a player is near enough.
+<!-- auto -->
+- L4 class `VillageClock` — A village's own time in ticks.
+- L11 `VillageClock(time)`
+- L14 `near(x, z, playerX, playerZ)` — Height doesn't count, as for crops.
+- L19 `pass(ticks)`
+- L21 `time()`
+- L24 `day()` — The first day is 1.
+<!-- /auto -->
+
 ### `core/src/main/java/com/commonwealth/core/package-info.java`
 What core is for.
 
@@ -181,12 +192,35 @@ Fails if a source in core uses a Minecraft, Fabric or Mojang class.
 - L18 `coreUsesNoGameClass()`
 <!-- /auto -->
 
+### `core/src/test/java/com/commonwealth/core/VillageClockTest.java`
+Range edge at 128, days, no time below zero.
+<!-- auto -->
+- L7 class `VillageClockTest`
+- L8 `aPlayerWithin128BlocksWakesAVillage()`
+- L15 `timeAwayIsNotCaughtUp()`
+- L24 `daysAreCountedFromOne()`
+- L30 `brokenSavesStartAgain()`
+<!-- /auto -->
+
 ## `mod/`
 
 ### `mod/build.gradle`
 Fabric mod: runs, the pack (-PwithGeoforge), pack start runs, the guard against a second Minecraft, game tests kept out of build.
 
 ## `mod/src/gametest/java/com/commonwealth/mod/test/`
+
+### `mod/src/gametest/java/com/commonwealth/mod/test/ClockGameTest.java`
+The clock runs only near players and where creatures move; when a village is forgotten.
+<!-- auto -->
+- L25 class `ClockGameTest` — Milestone 1.6.
+- L26 `villager(h, home)`
+- L33 `fresh(h)`
+- L40 `left(h, v)`
+- L44 `stand(p, h, v, blocksAway)`
+- L50 `theClockRunsOnlyWithAPlayerNear(h)`
+- L91 `aVillageWhereNobodyCanMoveSleeps(h)` — Far from the test's own chunks, which are always active.
+- L116 `aVillageWithNothingLeftIsForgottenAfterADay(h)`
+<!-- /auto -->
 
 ### `mod/src/gametest/java/com/commonwealth/mod/test/GeneratedVillageGameTest.java`
 Outline, taking over an early built village, saving; only containers that came with it are listed.
@@ -196,7 +230,7 @@ Outline, taking over an early built village, saving; only containers that came w
 - L45 `plains(l)`
 - L47 `sleeper(h, home)`
 - L55 `aGeneratedVillageHasItsRealOutline(h)`
-- L86 `onlyChestsThatCameWithItAreOnTheList(h)`
+- L90 `onlyChestsThatCameWithItAreOnTheList(h)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/commonwealth/mod/test/LandGameTest.java`
@@ -224,25 +258,41 @@ Fields and pens built, changed and removed, signs, land older than the village, 
 ### `mod/src/gametest/java/com/commonwealth/mod/test/PackClient.java`
 Enters a copy of the pack world, logs PACK client ok, closes itself.
 <!-- auto -->
-- L9 class `PackClient` — Does a client with the full pack start and enter a world?
-- L13 `onInitializeClient()`
+- L15 class `PackClient` — Does a client with the full pack start and enter a world?
+- L23 `onInitializeClient()`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/commonwealth/mod/test/PackServer.java`
 Starts a new pack world, runs PackVillages, logs PACK server ok or BAD, stops.
 <!-- auto -->
-- L9 class `PackServer` — Does a server with the full pack start?
-- L13 `onInitialize()`
+- L12 class `PackServer` — Does a server with the full pack start?
+- L16 `onInitialize()`
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/commonwealth/mod/test/PackStep1.java`
+Pack test: a hand-built village is counted exactly, costs, the same after a restart.
+<!-- auto -->
+- L22 class `PackStep1` — Step 1's "done": a village built by hand is counted right in the full pack, and everything is the same afte...
+- L26 `PackStep1()`
+- L29 `build(l)` — Three beds, a composter, 20 plots around water with a sign, a pen of 16 blocks with two cows, three villagers.
+- L49 `put(l, x, y, z, b)`
+- L52 `counted(l)` — The number of things wrong.
+- L64 `command(server, v)` — What a player with cheats sees when typing it there.
+- L74 `facts(l)` — Everything a restart must not change; the clock may run on.
+- L79 `file(s)`
+- L81 `write(l)`
+- L83 `afterRestart(s)`
+- L96 `blockChanges(l)` — What our hook adds to each block change on the server: a block that doesn't matter, inside a village.
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/commonwealth/mod/test/PackVillages.java`
 Part of PackServer: lays out every listed village type, checks two real villages' containers and one living village.
 <!-- auto -->
-- L27 class `PackVillages` — Part of PackServer: every village type of the pack is known and gets a sensible area, and real ones are fou...
-- L28 `PackVillages()`
-- L34 `check(l)` — The number of things wrong.
-- L96 `alive(l)` — Some time later: villagers have found their beds and the village knows them.
-- L120 `layout(l, s, at)`
+- L28 class `PackVillages` — Part of PackServer: every village type of the pack is known and gets a sensible area, and real ones are fou...
+- L29 `PackVillages()`
+- L35 `check(l)` — The number of things wrong.
+- L99 `alive(l)` — Some time later: villagers have found their beds and the village knows them.
+- L123 `layout(l, s, at)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/commonwealth/mod/test/StartGameTest.java`
@@ -250,6 +300,22 @@ The mod loads without the pack.
 <!-- auto -->
 - L10 class `StartGameTest` — The mod loads on a server without any other mod of the pack.
 - L12 `startsAlone(h)`
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/commonwealth/mod/test/TestPlayers.java`
+Real server players on a fake connection, for tests.
+<!-- auto -->
+- L20 class `TestPlayers` — Real server players on a fake connection (the game's own mock player is always in creative).
+- L21 `TestPlayers()`
+- L23 `join(h, mode)`
+- L25 `join(level, pos, mode)`
+- L39 `leaveAll(level)` — Sends home the players other tests left behind.
+- L41 `leave(p)`
+- L44 class `DeafConnection` — Swallows everything: mods of the pack disconnect clients that don't answer (Cardinal Components).
+- L45 `DeafConnection()`
+- L47 `send(packet, listener, flush)`
+- L49 `disconnect(details)`
+- L51 `handleDisconnection()`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/commonwealth/mod/test/VillageGameTest.java`
@@ -276,9 +342,21 @@ Test mod: entry points of the tests and pack runs.
 ### `mod/src/main/java/com/commonwealth/mod/Commonwealth.java`
 Entry point, mod id, logger.
 <!-- auto -->
-- L13 class `Commonwealth` — Entry point.
-- L17 `id(path)`
-- L20 `onInitialize()`
+- L14 class `Commonwealth` — Entry point.
+- L18 `id(path)`
+- L21 `onInitialize()`
+<!-- /auto -->
+
+### `mod/src/main/java/com/commonwealth/mod/Cost.java`
+What the mod costs per server tick.
+<!-- auto -->
+- L6 class `Cost` — What the mod's regular work costs per server tick.
+- L12 record `Report` — @param worst nanoseconds of the most expensive tick  @param slow ticks over 1 ms
+- L13 `toString()`
+- L16 `Cost()`
+- L18 `register()`
+- L29 `add(start)` — The time since start, from System#nanoTime, was ours.
+- L32 `take()` — Since the last call.
 <!-- /auto -->
 
 ## `mod/src/main/java/com/commonwealth/mod/command/`
@@ -286,11 +364,12 @@ Entry point, mod id, logger.
 ### `mod/src/main/java/com/commonwealth/mod/command/CommonwealthCommand.java`
 `/commonwealth`: report on the village you stand in (operators).
 <!-- auto -->
-- L19 class `CommonwealthCommand` — Debug command: /commonwealth tells about the village you stand in.
-- L20 `CommonwealthCommand()`
-- L22 `register()`
-- L31 `land(name, pieces, unit)`
-- L36 `report(level, at)`
+- L25 class `CommonwealthCommand` — Debug commands: /commonwealth tells about the village you stand in, advance <days> lets it live through tha...
+- L26 `CommonwealthCommand()`
+- L28 `register()`
+- L50 `land(name, pieces, unit)`
+- L56 `animals(level, pen)` — Animals standing in a pen, as far as it is loaded.
+- L62 `report(level, at)`
 <!-- /auto -->
 
 ## `mod/src/main/java/com/commonwealth/mod/land/`
@@ -334,36 +413,36 @@ Which blocks matter, and what each is to an animal.
 ### `mod/src/main/java/com/commonwealth/mod/land/LandWork.java`
 Keeps all land up to date within a time limit per tick: look, group, sweep; block changes.
 <!-- auto -->
-- L38 class `LandWork` — Keeps the land of all villages of a dimension up to date.
-- L53 interface `Job` — Work on one village that takes several slices.
-- L55 `LandWork(villages)`
-- L57 `register()`
-- L67 `groupings()` — How often plots were put together, for tests.
-- L70 `cost()` — Since the last call: the longest tick and all time spent, in nanoseconds, and the ticks over 1 ms.
-- L76 `idle()`
-- L78 `chunkOf(pos)`
-- L81 `areaChanged(v)` — A new village, or one whose area changed: look at what it hasn't seen yet.
-- L87 `checkAgain(level, v)` — The daily repair: look through every loaded chunk of the village again.
-- L88 `forChunks(v, {)`
-- L97 `changed(p, old, now)` — Every block change in the dimension comes by here, so it must cost next to nothing.
-- L116 `tick(level, time)`
-- L141 `look(level, at)`
-- L162 `own(blocks, v, rivals)`
-- L172 `rivals(v)` — The village and those whose land may overlap its own, oldest first.
-- L174 `touch(a, b)`
-- L179 `near(v, x, z)`
-- L184 `forChunks(v, each)`
-- L190 class `Group` — Puts the plots and vines of one village together, then reads its signs.
-- L197 `Group(v)`
-- L204 `step(level)`
-- L226 class `Sweep` — Follows the gates of one village, one at a time.
-- L236 `Sweep(v)`
-- L244 `step(level)`
-- L264 `ground(level)`
-- L272 `follow(level, at)`
-- L283 `otherSide(done)` — This side of the gate is settled: leave out the other heights to try there.
-- L285 `filled(level, r)`
-- L299 `keep(gate)` — Not all of it is loaded: what was known beside this gate still holds.
+- L39 class `LandWork` — Keeps the land of all villages of a dimension up to date.
+- L54 interface `Job` — Work on one village that takes several slices.
+- L56 `LandWork(villages)`
+- L58 `register()`
+- L68 `groupings()` — How often plots were put together, for tests.
+- L71 `cost()` — Since the last call: the longest tick and all time spent, in nanoseconds, and the ticks over 1 ms.
+- L77 `idle()`
+- L79 `chunkOf(pos)`
+- L82 `areaChanged(v)` — A new village, or one whose area changed: look at what it hasn't seen yet.
+- L88 `checkAgain(level, v)` — The daily repair: look through every loaded chunk of the village again.
+- L89 `forChunks(v, {)`
+- L98 `changed(p, old, now)` — Every block change in the dimension comes by here, so it must cost next to nothing.
+- L117 `tick(level, time)`
+- L143 `look(level, at)`
+- L164 `own(blocks, v, rivals)`
+- L174 `rivals(v)` — The village and those whose land may overlap its own, oldest first.
+- L176 `touch(a, b)`
+- L181 `near(v, x, z)`
+- L186 `forChunks(v, each)`
+- L192 class `Group` — Puts the plots and vines of one village together, then reads its signs.
+- L199 `Group(v)`
+- L206 `step(level)`
+- L228 class `Sweep` — Follows the gates of one village, one at a time.
+- L238 `Sweep(v)`
+- L246 `step(level)`
+- L266 `ground(level)`
+- L274 `follow(level, at)`
+- L285 `otherSide(done)` — This side of the gate is settled: leave out the other heights to try there.
+- L287 `filled(level, r)`
+- L301 `keep(gate)` — Not all of it is loaded: what was known beside this gate still holds.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/commonwealth/mod/land/Piece.java`
@@ -403,8 +482,8 @@ Passes block changes on the server thread to LandWork.
 ### `mod/src/main/java/com/commonwealth/mod/mixin/VillagerMixin.java`
 Once a second each villager reports its bed and job block to `Villages`.
 <!-- auto -->
-- L14 class `VillagerMixin` — Once a second a villager tells the village where its bed and job are.
-- L18 `commonwealth$update(ci)`
+- L15 class `VillagerMixin` — Once a second a villager tells the village where its bed and job are.
+- L19 `commonwealth$update(ci)`
 <!-- /auto -->
 
 ## `mod/src/main/java/com/commonwealth/mod/village/`
@@ -436,55 +515,73 @@ What a village knows about one villager; saving.
 ### `mod/src/main/java/com/commonwealth/mod/village/Village.java`
 One village: number, area, bell, residents; saving.
 <!-- auto -->
-- L26 class `Village` — One village: where it is and who lives there.
-- L37 `Village(id, area, y)`
-- L39 `generated(id, area, y, structure, startChunk)`
-- L46 `id()`
-- L49 `structure()` — What it was generated as, or null if somebody built it.
-- L52 `land()` — Its fields, pens and vineyards.
-- L54 `isFrom(s, chunk)`
-- L57 `containers()` — Containers that came with the village, as packed positions.
-- L59 `cameWithIt(container)`
-- L61 `addContainer(p)`
-- L63 `removeContainer(p)`
-- L65 `area()`
-- L67 `centre()`
-- L70 `bell()` — The bell that is its centre, or null.
-- L72 `residents()`
-- L74 `growTo(p)`
-- L77 `centreOn(newBell)` — The bell becomes the centre, unless somebody's bed or job block would then be out of reach.
-- L89 `put(r)` — True if this is news.
-- L91 `remove(villager)`
-- L93 `save()`
-- L117 `load(t)` — Empty if the entry makes no sense; residents that make none are left out.
-- L132 `area(t)`
+- L27 class `Village` — One village: where it is and who lives there.
+- L41 `Village(id, area, y)`
+- L43 `generated(id, area, y, structure, startChunk)`
+- L50 `id()`
+- L53 `structure()` — What it was generated as, or null if somebody built it.
+- L56 `land()` — Its fields, pens and vineyards.
+- L58 `clock()`
+- L61 `lonely()` — Built by somebody, and without a resident for a day of its own time.
+- L69 `isFrom(s, chunk)`
+- L72 `containers()` — Containers that came with the village, as packed positions.
+- L74 `cameWithIt(container)`
+- L76 `addContainer(p)`
+- L78 `removeContainer(p)`
+- L80 `area()`
+- L82 `centre()`
+- L85 `bell()` — The bell that is its centre, or null.
+- L87 `residents()`
+- L89 `growTo(p)`
+- L92 `centreOn(newBell)` — The bell becomes the centre, unless somebody's bed or job block would then be out of reach.
+- L104 `put(r)` — True if this is news.
+- L106 `remove(villager)`
+- L108 `save()`
+- L134 `load(t)` — Empty if the entry makes no sense; residents that make none are left out.
+- L151 `area(t)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/commonwealth/mod/village/VillageTicker.java`
+Each awake village's turn once a second; advance and speed for tests.
+<!-- auto -->
+- L10 class `VillageTicker` — Lets time pass for the villages of a dimension: each has its turn once a second, not all in the same tick.
+- L17 `VillageTicker(villages)`
+- L19 `register()`
+- L22 `speed(times)` — For tests and debugging, not saved: village time passes this many times faster.
+- L24 `speed()`
+- L26 `tick(level, time)`
+- L38 `awake(level, v)` — Its centre is loaded so that villagers there can move, and a player is near.
+- L45 `advance(level, v, days)` — The village lives through this many days now, wherever the players are.
+- L50 `turn(level, v)` — One second of a village's life.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/commonwealth/mod/village/Villages.java`
 All villages of a dimension, saved with it: find by place or villager, start, grow, leave, count beds.
 <!-- auto -->
-- L33 class `Villages` — All villages of one dimension, saved with the world.
-- L38 record `Beds`
-- L45 `of(level)`
-- L47 `register()`
-- L55 `all()`
-- L58 `list()` — The same without copying, for loops that change nothing.
-- L60 `landWork()`
-- L63 `at(p)` — The village this place belongs to, or null.
-- L66 `of(villager)` — The village this villager lives in, or null.
-- L69 `update(v)` — Brings the lists in line with what this villager remembers; about once a second for each.
-- L85 `recognise(structure, start)` — The village of a generated structure, new or known already.
-- L100 `cameWith(v, containers)`
-- L102 `signsCameWith(v, signs)`
-- L105 `placed(p)` — Somebody placed a container or sign here: whatever stood there before, this one isn't the village's.
-- L107 `leave(villager)`
-- L114 `forget(v)`
-- L121 `beds(level, v)` — Counts the beds on its land.
-- L130 `stillThere(level, bell)`
-- L132 `remembered(v, what)`
-- L137 `claim(p)` — The village of a claimed bed or job block: the one covering it, else the nearest that can grow over it, els...
-- L153 `save(t, registries)`
-- L162 `load(t, registries)`
+- L34 class `Villages` — All villages of one dimension, saved with the world.
+- L39 record `Beds`
+- L47 `of(level)`
+- L49 `register()`
+- L57 `all()`
+- L60 `list()` — The same without copying, for loops that change nothing.
+- L62 `landWork()`
+- L64 `ticker()`
+- L67 `at(p)` — The village this place belongs to, or null.
+- L70 `of(villager)` — The village this villager lives in, or null.
+- L73 `update(v)` — Brings the lists in line with what this villager remembers; about once a second for each.
+- L89 `recognise(structure, start)` — The village of a generated structure, new or known already.
+- L104 `cameWith(v, containers)`
+- L106 `signsCameWith(v, signs)`
+- L109 `placed(p)` — Somebody placed a container or sign here: whatever stood there before, this one isn't the village's.
+- L111 `leave(villager)`
+- L118 `forget(v)`
+- L125 `beds(level, v)` — Counts the beds on its land.
+- L135 `nothingToClaim(level, v)` — No bed and no job block on its land.
+- L139 `stillThere(level, bell)`
+- L141 `remembered(v, what)`
+- L146 `claim(p)` — The village of a claimed bed or job block: the one covering it, else the nearest that can grow over it, els...
+- L162 `save(t, registries)`
+- L171 `load(t, registries)`
 <!-- /auto -->
 
 ## `mod/src/main/resources/`

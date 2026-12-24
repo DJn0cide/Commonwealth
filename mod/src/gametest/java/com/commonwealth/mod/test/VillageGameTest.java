@@ -67,7 +67,7 @@ public final class VillageGameTest implements FabricGameTest {
             var beds = all.beds(h.getLevel(), v);
             h.assertTrue(beds.total() == 2 && beds.free() == 0, "beds: " + beds);
             var report = com.commonwealth.mod.command.CommonwealthCommand.report(h.getLevel(), v.centre());
-            h.assertTrue(report.size() == 4 && report.get(1).equals("Residents 2 (0 children)    beds 2, 0 free"), "report: " + report);
+            h.assertTrue(report.size() == 5 && report.get(2).equals("Residents 2 (0 children)    beds 2, 0 free"), "report: " + report);
         }).thenExecute(a::kill).thenWaitUntil(() -> {
             h.assertTrue(all.of(a.getUUID()) == null, "the dead still live here");
             h.assertTrue(all.all().getFirst().residents().size() == 1, "one should be left");

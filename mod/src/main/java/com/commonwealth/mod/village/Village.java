@@ -3,6 +3,7 @@ package com.commonwealth.mod.village;
 import com.commonwealth.core.Area;
 import com.commonwealth.core.Circle;
 import com.commonwealth.core.Outline;
+import com.commonwealth.core.VillageClock;
 import com.commonwealth.mod.land.Land;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -33,6 +34,9 @@ public final class Village {
     private final LongOpenHashSet containers = new LongOpenHashSet();
     private Land land = new Land();
     private final Map<UUID, Resident> residents = new LinkedHashMap<>();
+    private VillageClock clock = new VillageClock(0);
+    /** The village's own time when it was first found without residents, or -1. */
+    private long emptySince = -1;
 
     Village(int id, Area area, int y) { this.id = id; this.area = area; this.y = y; }
 
@@ -50,6 +54,17 @@ public final class Village {
 
     /** Its fields, pens and vineyards. */
     public Land land() { return land; }
+
+    public VillageClock clock() { return clock; }
+
+    /** Built by somebody, and without a resident for a day of its own time. After a yes it asks for another day. A generated village stays: its land and containers are still its own. */
+    boolean lonely() {
+        if (structure != null || !residents.isEmpty()) { emptySince = -1; return false; }
+        if (emptySince < 0) emptySince = clock.time();
+        if (clock.time() - emptySince < VillageClock.DAY) return false;
+        emptySince = clock.time();
+        return true;
+    }
 
     boolean isFrom(ResourceLocation s, long chunk) { return s.equals(structure) && startChunk == chunk; }
 
@@ -110,6 +125,8 @@ public final class Village {
         for (Resident r : residents.values()) list.add(r.save());
         t.put("residents", list);
         t.put("land", land.save());
+        t.putLong("clock", clock.time());
+        t.putLong("emptySince", emptySince);
         return t;
     }
 
@@ -122,6 +139,8 @@ public final class Village {
         if (t.getString("structure").isEmpty()) v.structure = null;
         v.startChunk = t.getLong("start");
         v.land = Land.load(t.getCompound("land"));
+        v.clock = new VillageClock(t.getLong("clock"));
+        v.emptySince = t.contains("emptySince") ? t.getLong("emptySince") : -1;
         for (long p : t.getLongArray("containers")) v.containers.add(p);
         v.bell = NbtUtils.readBlockPos(t, "bell").orElse(null);
         ListTag list = t.getList("residents", Tag.TAG_COMPOUND);

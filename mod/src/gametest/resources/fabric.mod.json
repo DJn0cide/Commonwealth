@@ -7,7 +7,7 @@
   "entrypoints": {
     "main": ["com.commonwealth.mod.test.PackServer"],
     "client": ["com.commonwealth.mod.test.PackClient"],
-    "fabric-gametest": ["com.commonwealth.mod.test.StartGameTest", "com.commonwealth.mod.test.VillageGameTest", "com.commonwealth.mod.test.GeneratedVillageGameTest", "com.commonwealth.mod.test.LandGameTest"]
+    "fabric-gametest": ["com.commonwealth.mod.test.StartGameTest", "com.commonwealth.mod.test.VillageGameTest", "com.commonwealth.mod.test.GeneratedVillageGameTest", "com.commonwealth.mod.test.LandGameTest", "com.commonwealth.mod.test.ClockGameTest"]
   },
   "depends": { "commonwealth": "*" }
 }

@@ -16,7 +16,7 @@ loom {
         server { vmArgs '-Xmx12G', '-XX:+UseZGC', '-XX:+ZGenerational' }
         client { vmArgs '-Xms4G', '-Xmx12G', '-XX:+UseZGC', '-XX:+ZGenerational' }
         configureEach {
-            if (project.hasProperty('cpus')) vmArg "-XX:ActiveProcessorCount=${project.property('cpus')}"
+            if (project.hasProperty('cpus')) { vmArg "-XX:ActiveProcessorCount=${project.property('cpus')}"; vmArg '-Dcommonwealth.pin=true' }
         }
     }
 }
@@ -92,6 +92,9 @@ afterEvaluate {
             copy { from 'run/pack'; into 'run/saves/pack'; exclude 'session.lock' }
         }
     }
+
+    // A test game that hangs holds up every other project's games. Not for runClient and runServer: those are for people.
+    ['runPackServer': 15, 'runPackClient': 10, 'runGameTest': 10].each { t, minutes -> tasks.named(t) { timeout = java.time.Duration.ofMinutes(minutes) } }
 
     // Last here, so it runs first (doFirst puts itself in front). The user's rule: never start a Minecraft while another one is open, whoever opened it. Wait with tools/wait_for_minecraft.ps1.
     tasks.withType(net.fabricmc.loom.task.AbstractRunTask).configureEach {

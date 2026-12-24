@@ -3,6 +3,7 @@ package com.commonwealth.mod;
 import com.commonwealth.mod.command.CommonwealthCommand;
 import com.commonwealth.mod.land.LandWork;
 import com.commonwealth.mod.village.GeneratedVillages;
+import com.commonwealth.mod.village.VillageTicker;
 import com.commonwealth.mod.village.Villages;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.ResourceLocation;
@@ -21,6 +22,8 @@ public final class Commonwealth implements ModInitializer {
         Villages.register();
         GeneratedVillages.register();
         LandWork.register();
+        VillageTicker.register();
+        Cost.register();
         CommonwealthCommand.register();
         LOG.info("Commonwealth loaded");
     }
