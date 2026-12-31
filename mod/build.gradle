@@ -4,7 +4,7 @@ base { archivesName = 'commonwealth' }
 repositories { mavenCentral() }
 
 // The pack is only needed to run with it (-PwithGeoforge), never to build.
-def geoforge = file('../../ModCreation/mod')
+def geoforge = [file('../../Geoforge/mod'), file('../../ModCreation/mod')].find { it.exists() } ?: file('../../Geoforge/mod')      // its repository, beside this one
 def geoforgeJar = new File(geoforge, 'build/libs/geoforge-0.1.0.jar')
 def withPack = project.hasProperty('withGeoforge')
 if (withPack && !geoforgeJar.exists()) throw new GradleException("Build Geoforge first: $geoforgeJar is missing")
