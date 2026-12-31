@@ -69,7 +69,10 @@ processResources {
     filesMatching('fabric.mod.json') { expand 'version': project.version }
 }
 
-jar { from(project(':core').sourceSets.main.output) }
+jar {
+    from(project(':core').sourceSets.main.output)
+    from(rootProject.file('LICENSE')) { rename { 'LICENSE_Commonwealth' } }
+}
 
 afterEvaluate {
     // Loom hangs the game tests on 'test' and so on 'build'. A build must not start a game: run :mod:runGameTest by name.
